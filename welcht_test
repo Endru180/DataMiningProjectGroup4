@@ -88,3 +88,48 @@
 # sample estimates:
 #   mean of x mean of y 
 # 10.25433  10.25768 
+
+Welch Two Sample t-test
+merchant risk level, (low, medium, high) encoded as (1,2,3)
+data:  fraud and not_fraud
+t = 15.266, df = 12128, p-value < 2.2e-16
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ 0.0931361 0.1205779
+sample estimates:
+mean of x mean of y 
+ 1.604281  1.497424 
+ 
+ 
+ 	Welch Two Sample t-test
+transaction status (denied, approved as 0,1)
+data:  fraud and not_fraud
+t = -0.33744, df = 12234, p-value = 0.7358
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -0.003702447  0.002614905
+sample estimates:
+mean of x mean of y 
+0.9694349 0.9699787 
+
+	Welch Two Sample t-test
+card-present
+data:  fraud and not_fraud
+t = 0.84189, df = 12249, p-value = 0.3999
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -0.004518282  0.011321422
+sample estimates:
+mean of x mean of y 
+0.7526541 0.7492525 
+
+	Welch Two Sample t-test
+international transaction
+data:  fraud and not_fraud
+t = 26.205, df = 12052, p-value < 2.2e-16
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ 0.09836717 0.11427264
+sample estimates:
+mean of x mean of y 
+0.2535103 0.1471904 

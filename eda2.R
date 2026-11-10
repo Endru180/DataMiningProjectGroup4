@@ -171,4 +171,23 @@ filtered_df <- df_cleaned[
   df_cleaned$risk_score >= ta_bounds[1] &
     df_cleaned$risk_score <= ta_bounds[2], ]$risk_score
 
+summary(df_cleaned$merchant_risk_level)
+
+m_risk <-subset(df_cleaned, select = c(international_transaction,is_fraud))
+m_risk
+risks <- c('Declined','Approved')
+
+m_risk$transaction_status <-as.integer(factor(m_risk$transaction_status, levels = risks, ordered = TRUE))-1
+
+
+#get subsets
+not_fraud <- subset(m_risk, is_fraud == 0)$international_transaction
+fraud <- subset(m_risk, is_fraud == 1)$international_transaction
+result <- t.test(fraud, not_fraud, var.equal = FALSE)
+print(result)
+
+#transaction status
+
+#print columns
+print(colnames(df))
 
