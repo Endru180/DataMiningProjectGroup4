@@ -82,6 +82,12 @@ for(i in colnames(integer_subset)){
   
 }
 
+#show correlation matrix
+corr_num<-cor(integer_subset)
+
+# install.packages("corrplot")
+library("corrplot")
+corrplot(corr_num, method="pie",title="Correlation Matrix of Numerical Variables")
 
 # ta_bounds <- quantile(df_cleaned$transaction_amount, probs = c(0.05, 0.95), na.rm = TRUE)
 # 
@@ -171,23 +177,148 @@ for(i in colnames(integer_subset)){
 #
 
 #
-summary(df_cleaned$merchant_risk_level)
-
-m_risk <-subset(df_cleaned, select = c(merchant_risk_level,is_fraud))
-m_risk
-risks <- c('High','Medium','Low')
-
-m_risk$transaction_status <-as.integer(factor(m_risk$transaction_status, levels = risks, ordered = TRUE))-1
-
-
-# #get subsets
-# not_fraud <- subset(m_risk, is_fraud == 0)$international_transaction
-# fraud <- subset(m_risk, is_fraud == 1)$international_transaction
+# summary(df_cleaned$merchant_risk_level)
+# 
+# m_risk <-subset(df_cleaned, select = c(merchant_risk_level,is_fraud))
+# m_risk$merchant_risk_level[1:10]
+# 
+# risks <- c('Low','Medium','High')
+# 
+# m_risk$merchant_risk_level <-as.integer(factor(m_risk$merchant_risk_level, levels = risks, ordered = TRUE))-1
+# m_risk$merchant_risk_level[1:10]
+# # #get subsets
+# not_fraud <- subset(m_risk, is_fraud == 0)$merchant_risk_level
+# fraud <- subset(m_risk, is_fraud == 1)$merchant_risk_level
 # result <- t.test(fraud, not_fraud, var.equal = FALSE)
 # print(result)
-# 
-# #transaction status
-# 
-# #print columns
-# print(colnames(df))
+
+#categorical data handling
+# print(colnames(df_cleaned))
+library(nestedcv)
+column_test_2<-c(
+  # 'merchant_category',
+  # 'transaction_type',
+  # 'payment_method',
+  # 'city',
+  # 'country',
+  # 'device_type',
+  # 'operating_system',
+  # 'browser',
+  # 'card_type',
+  'card_present',
+  'international_transaction',
+  'is_fraud'
+  )
+
+#create subset
+cat_subset=subset(df_cleaned,select=column_test_2)
+View(cat_subset)
+
+#onehot_encode
+#for i in colnames cat_subset
+# one hot encode the column, get one_hot_encoded_data
+#add these new columns to the cat_subset_ohe
+
+one_hot_encoded_data<-as.data.frame(one_hot(cat_subset))
+View(one_hot_encoded_data)
+
+# #corr test
+#split in half so it would fit?
+
+corr_cat<-cor(one_hot_encoded_data)
+# install.packages("corrplot")
+library("corrplot")
+corrplot(corr_cat, tl.cex = 0.4,method="pie", title='Correlation Matrix of Categorical Variables')
+
+#ordinal variables nonencoded yet
+print(colnames(df_cleaned))
+column_ord<-c('merchant_risk_level','transaction_status','is_fraud')
+ord_subset<-subset(df_cleaned,select=column_ord)
+View(ord_subset)
+
+
+risks <- c('Low','Medium','High')
+
+ord_subset$merchant_risk_level <-as.integer(
+  factor(
+    ord_subset$merchant_risk_level,
+    levels = risks,
+    ordered = TRUE)
+  )
+
+summary(ord_subset$transaction_status)
+risks <- c('Approved','Declined')
+
+ord_subset$transaction_status <-as.integer(
+  factor(
+    ord_subset$transaction_status,
+    levels = risks,
+    ordered = TRUE)
+)
+
+corr_ord<-cor(ord_subset)
+# install.packages("corrplot")
+library("corrplot")
+corrplot(corr_ord,method="pie", title='Correlation Matrix of Ordinal Variables')
+
+#explore relationship between merchant_risk_level and risk_score
+merch_risk_subset<-subset(df_cleaned,select=c('merchant_risk_level','risk_score','is_fraud'))
+merch_risk_subset
+summary(merch_risk_subset)
+boxplot(risk_score ~ merchant_risk_level,data=merch_risk_subset, main="Merchant Risk Level by Risk Score",
+        xlab="Merchant Risk Score",
+        ylab="Risk Score",
+        col=c('red','cyan','yellow'))
+
+#explore relationship between international_transaction and risk_score
+intern_subset<-subset(df_cleaned,select=c('international_transaction','risk_score','is_fraud'))
+intern_subset
+summary(intern_subset)
+boxplot(risk_score ~ international_transaction,data=intern_subset, main="International Transaction by Risk Score",
+        xlab="International Transaction?",
+        ylab="Risk Score",
+        names=c('No','Yes'),
+        col=c('cyan','red'))
+
+#see number of fraud by country
+country_fraud<- subset(df_cleaned, select=c('country','is_fraud'))
+country_fraud_count_country <- table(country_fraud$country)
+country_fraud_count_fraud <- table(country_fraud$is_fraud,country_fraud$country)[2,]
+
+country_fraud_percent <- round(
+  (country_fraud_count_fraud / country_fraud_count_country)*100,2
+)
+
+country_fraud_percent<-sort(country_fraud_percent, decreasing=TRUE)
+
+pie(
+  country_fraud_percent,
+  labels=paste0(names(country_fraud_percent)," (",country_fraud_percent,"%)"),
+  #will print out vanilla (35%)
+  col=rainbow(length(country_fraud_percent)),
+  main="Countries by % of Fraudulent Transactions in Country"
+)
+
+#see number of fraud by city
+city_fraud<-subset(df_cleaned, select=c('city','is_fraud'))
+city_fraud_count_city <- table(city_fraud$city)
+city_fraud_count_fraud <- table(city_fraud$is_fraud,city_fraud$city)[2,]
+
+city_fraud_percent <- round(
+  (city_fraud_count_fraud / city_fraud_count_city)*100,2
+)
+
+city_fraud_percent<-sort(city_fraud_percent, decreasing=TRUE)
+top_city<-city_fraud_percent[1:10]
+top_city<-c(top_city, other=sum(city_fraud_percent[-(1:10)]))
+
+pie(
+  top_city,
+  labels=paste0(names(top_city)," (",top_city,"%)"),
+  #will print out vanilla (35%)
+  col=rainbow(length(top_city)),
+  main="City by % of Fraudulent Transactions in City"
+)
+
+#show fraud by category
 
