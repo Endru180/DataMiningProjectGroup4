@@ -196,15 +196,15 @@ for(i in colnames(integer_subset)){
 # print(colnames(df_cleaned))
 library(nestedcv)
 column_test_2<-c(
-  # 'merchant_category',
-  # 'transaction_type',
-  # 'payment_method',
-  # 'city',
-  # 'country',
-  # 'device_type',
-  # 'operating_system',
-  # 'browser',
-  # 'card_type',
+  'merchant_category',
+  'transaction_type',
+  'payment_method',
+  'city',
+  'country',
+  'device_type',
+  'operating_system',
+  'browser',
+  'card_type',
   'card_present',
   'international_transaction',
   'is_fraud'
