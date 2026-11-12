@@ -7,12 +7,15 @@ View(df)
 #convert time(chr to timestamp)
 df$transaction_time <- as.POSIXct(df$transaction_time, format="%Y-%m-%d %H:%M:%S")
 
+# Fix: print only the total missing-value count.
+cat("Missing values:",sum(is.na(df)),"\n")
 
 #no missing values
-is.na(df)
+# is.na(df)
 
 #check complete cases
-complete.cases(df)
+# complete.cases(df)
+cat("Incomplete rows",sum(!complete.cases(df)),"\n","\n")
 
 #useless
 # df[!complete.cases((df)),]
@@ -133,7 +136,7 @@ hist(fraud,
 #skewness
 
 #reuse column_test_1 and integer_subset
-n <- length(df_cleaned)
+n <- nrow(df_cleaned)
 for(i in colnames(integer_subset)){
   # print(integer_subset[,i])
   #write(sentence1, file="file1.txt",append=TRUE)

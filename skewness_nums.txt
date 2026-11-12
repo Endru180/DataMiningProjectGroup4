@@ -1,8 +1,8 @@
-transaction_amount 133861.40056122
-distance_from_home 45376.3622045925
-daily_transaction_count 67.3834840245464
-risk_score 28293.048325992
-monthly_spend 10.8597792598663
-previous_transaction_gap 45140.1756321567
-customer_age -23.0630879013264
-account_tenure_years -97.6070471341477
+transaction_amount 5.91135491686567
+distance_from_home 2.00383217793184
+daily_transaction_count 0.00297567250853521
+risk_score 1.24942851063688
+monthly_spend 0.000479570729536237
+previous_transaction_gap 1.99340211631279
+customer_age -0.00101847207254686
+account_tenure_years -0.00431035306352786
