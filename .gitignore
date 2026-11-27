@@ -1,0 +1,7 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.rmhdf5table
+*.csv
+!backend/sample_3000.csv
