@@ -11,9 +11,9 @@ TIME_COL = "transaction_time"
 NOMINAL_COLS = ["merchant_category", "transaction_type", "payment_method", "city", "country", "device_type", "operating_system", "browser", "card_type"]
 NUMERIC_COLS = ["transaction_amount", "distance_from_home", "previous_transaction_gap", "daily_transaction_count", "monthly_spend", "risk_score", "customer_age", "account_tenure_years"]
 BINARY_COLS = ["card_present", "international_transaction"]
-TEXT_TO_NUMBER_COLS = ["merchant_risk_level", "transaction_status"]
+TEXT_TO_NUMBER_COLS = ["merchant_risk_level"]
 ENGINEERED = ["hour", "hour_sin", "hour_cos", "day_of_week", "intl_x_risk", "highrisk_x_intl"]
-STATUS_MAP = {"Declined": 0, "Approved": 1}
+# STATUS_MAP = {"Declined": 0, "Approved": 1}
 RISK_LEVEL_MAP = {"Low": 1, "Medium": 2, "High": 3}
 EXPECTED = set(ID_COLS + [TIME_COL] + NOMINAL_COLS + NUMERIC_COLS + BINARY_COLS + TEXT_TO_NUMBER_COLS)  # target is optional
 
@@ -38,7 +38,7 @@ def clean(df):  # the notebook's STEP 4 lines, wrapped in a function
     dup = df.drop(columns="transaction_id").duplicated()
     if dup.any():
         df = df[~dup]
-    df["transaction_status"] = map_strict(df["transaction_status"], STATUS_MAP, "transaction_status")
+    # df["transaction_status"] = map_strict(df["transaction_status"], STATUS_MAP, "transaction_status")
     df["merchant_risk_level"] = map_strict(df["merchant_risk_level"], RISK_LEVEL_MAP, "merchant_risk_level")
     return df
 
