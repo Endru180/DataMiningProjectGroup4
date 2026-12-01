@@ -9,8 +9,8 @@ export const FRAUD_SHARE = 0.0234 // AUPRC of random guessing equals the fraud s
 
 export const MODELS = [
   { name: 'Logistic Regression', family: 'Baseline',      recall: null, precision: null, f1: null, auprc: null, baselineAuprc: 0.0348, importance: null },
-  { name: 'Naive Bayes',         family: 'Baseline',      recall: null, precision: null, f1: null, auprc: null, baselineAuprc: 0.0328, importance: null },
+  { name: 'Naive Bayes',         family: 'Baseline',      recall: null, precision: null, f1: null, auprc: null, baselineAuprc: 0.0329, importance: null },
   { name: 'Decision Tree',       family: 'Tree model',    recall: null, precision: null, f1: null, auprc: null, baselineAuprc: 0.0234, importance: null },
   { name: 'Random Forest',       family: 'Ensemble',      recall: null, precision: null, f1: null, auprc: null, baselineAuprc: null,   importance: null },
-  { name: 'XGBoost',             family: 'Boosted trees', recall: null, precision: null, f1: null, auprc: null, baselineAuprc: 0.0285, importance: null },
+  { name: 'XGBoost',             family: 'Boosted trees', recall: null, precision: null, f1: null, auprc: null, baselineAuprc: 0.0291, importance: null },
 ]

@@ -164,7 +164,7 @@ const steps = [
   "Load the 25-column file and check types, duplicates and missing values (none found).",
   "Clean and recode: Declined = 0, Approved = 1; risk level Low, Medium, High = 1, 2, 3.",
   "Build row-wise features that cannot leak across the split.",
-  "Split 80/20, stratified on is_fraud, with seed 2001.",
+  "Split 80/20, stratified on is_fraud, with seed 42.",
   "Fit encoders on the training part only, then apply them to the test part.",
   "Verify: same columns in train and test, no IDs, no missing or infinite values.",
   "Save the untransformed split so every model refits its own preprocessing inside each CV fold.",
@@ -527,7 +527,7 @@ export default function App() {
               ],
               [
                 "Weak signal",
-                "The strongest single correlation with fraud is about 0.06. A first logistic regression reached a ROC-AUC near 0.61.",
+                "A first logistic regression reaches AUPRC 0.035, about 1.5 times the 0.0234 baseline.",
               ],
               [
                 "Risk score origin",
