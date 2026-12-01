@@ -4,8 +4,10 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 import team_preprocessing as tp
+from pathlib import Path
 
 MAX_BYTES, MAX_ROWS = 5_000_000, 50_000
+SAMPLE = Path(__file__).parent / "sample_3000.csv"
 app = FastAPI(title="Fraud preprocessing API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"])
 
@@ -25,7 +27,7 @@ async def read_csv(upload):
 
 @app.get("/sample")
 def sample():
-    return FileResponse("sample_3000.csv", media_type="text/csv", filename="sample.csv")
+    return FileResponse(SAMPLE, media_type="text/csv", filename="sample.csv")
 
 
 @app.post("/validate")
