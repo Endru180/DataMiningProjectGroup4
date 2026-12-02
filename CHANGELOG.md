@@ -29,5 +29,34 @@ Check the Preprocessing.ipynb
 
 ## Known issues / limitations
 - All models perform only slightly better than random (1.2× to 1.5× lift), with the exception of DT, which performs on par with random
+<<<<<<< Updated upstream
 - RF is not yet completed (> 40 minutes)
 - DT ran about 11 minutes
+=======
+- RF is not yet completed (terminated after running for over 40 minutes on our machine; cell commented out)
+- DT ran ~9 minutes (~6 minutes in Colab)
+
+## [Modelling] - [03-12-2026]
+
+### Added
+
+* `Modelling.ipynb`: engineered feature ablation, comparison of 5 models (Logistic Regression, GaussianNB, Decision Tree, Random Forest, XGBoost) using 5-fold CV, XGBoost grid (including depth 1), per-model threshold from validation, evaluation on **natural test** and **balanced test** for all models using the same metrics (PR-AUC, lift, precision, recall, F1, confusion matrix), feature importance + SHAP, original column ablation (scenarios A/B/C/D).
+* `artifacts/fraud_model.joblib`: final pipeline, threshold, threshold rule, input column list, validation and natural test metrics, seed, library versions.
+* `artifacts/results_*.csv`: result tables for CV, validation thresholds, natural test, balanced test, ablation.
+* Library version logging in the first cell of the notebook.
+
+### Changed
+
+* GaussianNB now uses the same columns as the tree models (previously 71 columns without engineered features, while other models used 77).
+* All numbers are labeled: CV, validation, natural test, balanced test.
+* The claim "XGBoost is best" was replaced with "highest nominal CV score, but the difference is small"; comparison against std is calculated automatically in the notebook.
+* SHAP uses `.sample(2000, random_state=SEED)` from the natural test set (previously the first 2,000 rows).
+* `%pip` and empty cells were removed; the file was renamed to `Modelling.ipynb`.
+
+### Open Notes
+
+* Target precision of 0.50 was **not met**; thresholds use max-F1 (subject to capturing at least 30 fraud cases in validation). Precision on the natural test is low.
+* The CV difference among the top models is small; selecting XGBoost as the final model is a project decision, not the result of a statistical test.
+* `fraud_model.joblib` does not yet include preprocessing and `add_row_features`.
+* `Preprocessing.ipynb`, the preprocessing section in the README, and the preprocessing CHANGELOG were not modified.
+>>>>>>> Stashed changes
