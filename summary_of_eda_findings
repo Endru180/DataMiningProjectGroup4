@@ -1,4 +1,4 @@
-Numerical vars are heavily skewed, use log normal to unskew.
+Numerical vars transaction_amount, distance_from_home, previous_transaction_gap, risk_score are heavily skewed, use log transform to unskew.
 
 Welch's T-Test Numerical Tests
 Statistically significant: transaction_amount, distance_from_home, daily_transaction_count, risk_score
@@ -7,8 +7,7 @@ Not statistically significant: monthly_spend, previous_transaction_gap, customer
 
 risk of fraud is slightly higher for international transactions
 
-merchant_risk_level and risk_score seem highly correlated, 
-might be better to just keep risk score
+merchant_risk_level=3 and is_international=true have higher risk_score values on average, will further research connection and decide whether to throw away or keep merchant_risk_level through ablation testing during modelling phase.
 
 luxury goods and entertainment transactions are slightly likelier to be fraud
 

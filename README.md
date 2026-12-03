@@ -1,4 +1,4 @@
-# Data_Mining_Project
+# Credit Card Detection Project EDA
 
 This uses the credit card dataset 
 Credit Card Fraud Detection (500K Transactions)
