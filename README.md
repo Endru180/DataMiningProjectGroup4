@@ -18,3 +18,5 @@ https://docs.rapidminer.com/latest/studio/installation/index.html
 Click on File-> Import Data -> My Computer -> select the csv file above as the file path to import, then select Import. This imports the csv file as a proper dataset.
 
 Go to Repository->Local->processes->copy paste the contents of the processes folder from the repository into the processes in Local.
+
+After deliberation we have decided to discard transaction_type as it is only known after a transaction has occurred.

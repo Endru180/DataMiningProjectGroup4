@@ -44,7 +44,12 @@ aggregate(transaction_amount ~ is_fraud, df_cleaned,FUN=median)
 #customer_age, account_tenure_years
 
 #column_test_1 contains integer or double values (that do not represent boolean values)
-column_test_1<- c('transaction_amount', 'distance_from_home','daily_transaction_count','risk_score', 'monthly_spend', 'previous_transaction_gap','customer_age', 'account_tenure_years','is_fraud')
+column_test_1<- c('transaction_amount', 
+                  'distance_from_home',
+                  'daily_transaction_count',
+                  'risk_score', 'monthly_spend',
+                  'previous_transaction_gap','customer_age',
+                  'account_tenure_years','is_fraud')
 
 #create subset
 integer_subset=subset(df_cleaned,select=column_test_1)
@@ -214,7 +219,7 @@ ggsave("plots/categorical_fraud_rates.png",
 print(colnames(df_cleaned))
 column_ord<-c('merchant_risk_level','transaction_status','is_fraud')
 ord_subset<-subset(df_cleaned,select=column_ord)
-View(ord_subset)
+# View(ord_subset)
 
 #merchant risk level
 risks <- c('Low','Medium','High')

@@ -8,6 +8,7 @@ View(df)
 #convert time(chr to timestamp)
 df$transaction_time <- as.POSIXct(df$transaction_time, format="%Y-%m-%d %H:%M:%S")
 df$year <- format(df$transaction_time, "%Y")
+df$time_of_day <- format(df$transaction_time, "%H")
 
 #clean df where df is not
 df_cleaned <- df[!duplicated(df),]
@@ -43,7 +44,19 @@ print(summary)
 # 
 # intertrans<-subset(df_cleaned,select=c('international_transaction','is_fraud'))
 
-column_test_2<-c('international_transaction','merchant_risk_level','transaction_status','year')
+column_test_2<-c('international_transaction',
+                 'merchant_risk_level',
+                 'risk_score',
+                 'transaction_status',
+                 'year',
+                 'merchant_category',
+                 'transaction_type',
+                 'payment_method',
+                 'device_type',
+                 'operating_system',
+                 'card_type',
+                 'city',
+                 'time_of_day')
 
 categorical_fraud_rates <- data.frame()
 for(i in column_test_2){
