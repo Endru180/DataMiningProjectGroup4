@@ -6,8 +6,11 @@
 
 3. Risk of fraud is about 1.9x higher for international transactions (3.96% vs 2.05% for domestic)
 
-4. merchant_risk_level = High and international_transaction = 1 are associated with higher risk_score: the minimum risk_score is 45 for international transactions (20 for domestic) and 40 for High merchant risk (20 for Low/Medium), will further research connection and decide whether to throw away or keep merchant_risk_level through ablation testing during modelling phase.
+4. merchant_risk_level = High and international_transaction = 1 are associated with higher risk_score: the minimum risk_score is 45 for international transactions (20 for domestic) and 40 for High merchant risk (20 for Low/Medium); 
+we will further research the connection and decide whether to throw away or keep merchant_risk_level through ablation testing during the modelling phase.
 
-5. Entertainment (2.48%) and Luxury (2.45%) have the highest fraud rates among merchant categories, but the differences between categories are small and not statistically significant (chi-square p = 0.12).
+5. Entertainment (2.48%) and Luxury (2.45%) have the highest fraud rates among merchant categories, 
+but the differences between categories are small and not statistically significant (chi-square p = 0.12).
 
-6. Fraud transactions have a higher average daily_transaction_count (7.96 vs 7.48) and risk_score (34.10 vs 29.15) than non-fraud transactions. Both differences are statistically significant, but the difference in daily_transaction_count is small (about 0.5 transactions).
+6. Fraud transactions have a higher average daily_transaction_count (7.96 vs 7.48) and risk_score (34.10 vs 29.15) than non-fraud transactions. 
+Both differences are statistically significant, but the difference in daily_transaction_count is small (about 0.5 transactions).
