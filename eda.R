@@ -1,15 +1,18 @@
 # library()
 library(ggplot2)
 
-
 df <- read.csv("./credit_card_fraud_detection_500k.csv",na.strings=c(""),stringsAsFactors=TRUE)#sep = ,
 # View(df)
+
+dir.create("outputs", showWarnings = FALSE)
 
 # Print number of rows
 cat("Rows:",nrow(df),"\n")
 
 #convert time(chr to timestamp)
 df$transaction_time <- as.POSIXct(df$transaction_time, format="%Y-%m-%d %H:%M:%S")
+df$year <- format(df$transaction_time, "%Y")
+df$time_of_day <- format(df$transaction_time, "%H")
 
 #Print the total missing-value count.
 cat("Missing values:",sum(is.na(df)),"\n")
@@ -56,7 +59,7 @@ integer_subset=subset(df_cleaned,select=column_test_1)
 # View(integer_subset)
 
 #T-test integer and double values 
-if(file.exists("welcht_test_nums.txt")) file.remove("welcht_test_nums.txt")
+if(file.exists("outputs/welcht_test_nums.txt")) file.remove("outputs/welcht_test_nums.txt")
 for(i in colnames(integer_subset)){
   # print(integer_subset[,i])
   #write(sentence1, file="file1.txt",append=TRUE)
@@ -71,18 +74,16 @@ for(i in colnames(integer_subset)){
     
     #print to file
     chars <- paste(capture.output(print(result)))
-    write(i, file="welcht_test_nums.txt",append=TRUE)
-    write(chars, file="welcht_test_nums.txt",append=TRUE)
+    write(i, file="outputs/welcht_test_nums.txt",append=TRUE)
+    write(chars, file="outputs/welcht_test_nums.txt",append=TRUE)
     
     # print(result["p.value"])
     if(result["p.value"]<=0.05){
-      write("Reject h0, accept h1, statistically significant", file="welcht_test_nums.txt",append=TRUE)
+      write("Reject h0, accept h1, statistically significant", file="outputs/welcht_test_nums.txt",append=TRUE)
     }else{
-      write("Keep h0, not statistically significant", file="welcht_test_nums.txt",append=TRUE)
+      write("Keep h0, not statistically significant", file="outputs/welcht_test_nums.txt",append=TRUE)
     }
-    
   }
-  
 }
 
 #show correlation matrix
@@ -133,7 +134,7 @@ for(i in column_test_1[column_test_1!="is_fraud"]){
 
 #reuse column_test_1 and integer_subset, use the row count.
 n <- nrow(df_cleaned)
-if(file.exists("skewness_nums.txt")) file.remove("skewness_nums.txt")
+if(file.exists("outputs/skewness_nums.txt")) file.remove("outputs/skewness_nums.txt")
 for(i in colnames(integer_subset)){
   if(i=="is_fraud"){
     next
@@ -142,7 +143,7 @@ for(i in colnames(integer_subset)){
     sd_data <- sd(integer_subset[,i])
     skewness_value <- 
       (n * sum((integer_subset[,i] - mean_data)^3)) / ((n - 1) * (n - 2) * sd_data^3)
-    write(paste(i,skewness_value), file="skewness_nums.txt",append=TRUE)
+    write(paste(i,skewness_value), file="outputs/skewness_nums.txt",append=TRUE)
   }
   #recommended: unskew these columns using log normalization
 }
@@ -170,7 +171,7 @@ for(i in column_test_1[column_test_1!="is_fraud"]){
           names=c("Not fraud","Fraud"),col=c("lightblue","red"))
   dev.off()
 }
-write.csv(outlier_summary,"outlier_summary.csv",row.names=FALSE)
+write.csv(outlier_summary,"outputs/outlier_summary.csv",row.names=FALSE)
 
 #categorical data handling
 # print(colnames(df_cleaned))
@@ -208,7 +209,7 @@ for(i in column_test_2){
     fraud_count=sapply(category_values,sum),
     fraud_percent=100*sapply(category_values,mean)))
 }
-write.csv(categorical_fraud_rates,"categorical_fraud_rates.csv",row.names=FALSE)
+write.csv(categorical_fraud_rates,"outputs/categorical_fraud_rates.csv",row.names=FALSE)
 ggsave("plots/categorical_fraud_rates.png",
        ggplot(categorical_fraud_rates,aes(reorder(category,fraud_percent),fraud_percent,fill=category))+
          geom_col(show.legend=FALSE)+coord_flip()+facet_wrap(~variable,scales="free",ncol=2)+
@@ -304,7 +305,7 @@ city_fraud_data<-data.frame(city=names(city_fraud_percent),
                             fraud_percent=as.numeric(city_fraud_percent))
 overall_fraud_rate<-100*mean(df_cleaned$is_fraud)
 write.csv(city_fraud_data[order(-city_fraud_data$fraud_percent),],
-          "city_fraud_rates.csv",row.names=FALSE)
+          "outputs/city_fraud_rates.csv",row.names=FALSE)
 ggsave("plots/city_fraud_rates.png",
        ggplot(city_fraud_data,aes(reorder(city,fraud_percent),fraud_percent))+
          geom_col(fill="steelblue")+coord_flip()+
@@ -312,9 +313,86 @@ ggsave("plots/city_fraud_rates.png",
          labs(title="City by % of Fraudulent Transactions in City",x="City",y="Fraud rate (%)")+
          theme_minimal(),width=11,height=9,dpi=120)
 
-# Fraud percentage by hour.
+# Fraud percentage by hour
 df_cleaned$hours<-as.integer(format(df_cleaned$transaction_time,format="%H"))
 fraud_by_hour<-aggregate(is_fraud~hours,df_cleaned,mean)
 fraud_by_hour$fraud_percent<-100*fraud_by_hour$is_fraud
-write.csv(fraud_by_hour[c("hours","fraud_percent")],"fraud_by_hour.csv",row.names=FALSE)
+write.csv(fraud_by_hour[c("hours","fraud_percent")],"outputs/fraud_by_hour.csv",row.names=FALSE)
 
+# Fraud rate per group
+group_variables<-c('international_transaction',
+                 'merchant_risk_level',
+                 'risk_score',
+                 'transaction_status',
+                 'year',
+                 'merchant_category',
+                 'transaction_type',
+                 'payment_method',
+                 'device_type',
+                 'operating_system',
+                 'card_type',
+                 'city',
+                 'time_of_day')
+
+group_fraud_rates <- data.frame()
+for(i in group_variables){
+  category_values <- split(df_cleaned$is_fraud,df_cleaned[,i])
+  group_fraud_rates <- rbind(group_fraud_rates,data.frame(
+    variable=i,category=names(category_values),
+    n=sapply(category_values,length),
+    n_fraud=sapply(category_values,sum),
+    fraud_rate_pct=100*sapply(category_values,mean)))
+}
+
+# Exploratory: international_transaction x merchant_risk_level
+# (combination examined after seeing the single-column results above)
+combo_groups <- split(df_cleaned$is_fraud,
+                      list(df_cleaned$international_transaction,
+                           df_cleaned$merchant_risk_level),
+                      drop = TRUE)
+
+group_fraud_rates <- rbind(group_fraud_rates, data.frame(
+  variable = "international_transaction x merchant_risk_level",
+  category = names(combo_groups),
+  n = sapply(combo_groups, length),
+  n_fraud = sapply(combo_groups, sum),
+  fraud_rate_pct = 100 * sapply(combo_groups, mean)))
+
+# Baseline
+group_fraud_rates <- rbind(group_fraud_rates, data.frame(
+  variable = "overall", category = "all",
+  n = nrow(df_cleaned),
+  n_fraud = sum(df_cleaned$is_fraud),
+  fraud_rate_pct = 100 * mean(df_cleaned$is_fraud)))
+
+# Comparison groups: Low and Medium merged (near-identical rates);
+# "rest" = everyone outside International+High. Rows overlap, do not sum.
+lm_idx   <- df_cleaned$merchant_risk_level %in% c("Low", "Medium")
+rest_idx <- !(df_cleaned$international_transaction == 1 &
+                df_cleaned$merchant_risk_level == "High")
+
+group_fraud_rates <- rbind(group_fraud_rates, data.frame(
+  variable = "comparison",
+  category = c("Low+Medium", "All except International+High"),
+  n = c(sum(lm_idx), sum(rest_idx)),
+  n_fraud = c(sum(df_cleaned$is_fraud[lm_idx]), sum(df_cleaned$is_fraud[rest_idx])),
+  fraud_rate_pct = 100 * c(mean(df_cleaned$is_fraud[lm_idx]),
+                           mean(df_cleaned$is_fraud[rest_idx]))))
+
+write.csv(group_fraud_rates, "outputs/fraud_rates_by_group.csv", row.names = FALSE)
+
+# verification of claims made in the slides/summary
+chi_merchant <- chisq.test(table(df_cleaned$merchant_category, df_cleaned$is_fraud))
+
+checks <- c(
+  "Min risk_score by international_transaction",
+  capture.output(print(tapply(df_cleaned$risk_score, df_cleaned$international_transaction, min))),
+  "",
+  "Min risk_score by merchant_risk_level",
+  capture.output(print(tapply(df_cleaned$risk_score, df_cleaned$merchant_risk_level, min))),
+  "",
+  "Chi-square: merchant_category vs is_fraud",
+  capture.output(print(chi_merchant))
+)
+
+writeLines(checks, "outputs/group_checks.txt")
