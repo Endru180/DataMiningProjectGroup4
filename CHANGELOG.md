@@ -1,4 +1,5 @@
 # CHANGELOG: Preprocessing
+Cell numbers are 0-based (counting Markdown cells)
 
 To see a summary of the work done during the preprocessing stage, check [README.md](README.md)
 
@@ -10,11 +11,11 @@ To see a summary of the work done during the preprocessing stage, check [README.
 | Using Class Weights for severe data imbalance problems | following the proposal's recommendations | cell 22 | SMOTE |
 | Three recipes (tree, linear, NB) | To suit the requirements of each model | cell 16 (defined), cell 18 (tested) | none |
 | The recipe is trained within the pipeline for each fold | preventing leaks across the folds | cell 24-27 | fit the recipe once across the entire training split (excluding the CV set), then perform CV |
-| Outliers are not removed | Removing outliers could potentially eliminate important signals for the modelling process | eda2.R, branch eda/initial | filter outliers using the IQR rule |
+| Outliers are not removed | Removing outliers could potentially eliminate important signals for the modelling process | eda.R, branch eda/initial | filter outliers using the IQR rule |
 | Discarded transaction_status | The status is only known after the transaction is decided, so it is not available when the transaction is being evaluated | fraud rate Approved 2.335% vs Declined 2.377% | Use transaction_status |
 
 ## Open
-| Item | Why open | Owner / next step |
+| Item | Why open | Owner/next step |
 |---|---|---|
 | Eclat (association rules) | referred to as a proposal for an extended EDA; no decision has been made yet | decision and owner pending, to be agreed with the team |
 
@@ -37,7 +38,7 @@ To see a summary of the work done during the preprocessing stage, check [README.
 
 Note: This is not the final model evaluation result; it is a baseline sanity check. The final results will be found in the modelling phase and may differ.
 
-## Known issues / limitations
-- All models perform only slightly better than random (1.2× to 1.5× lift), with the exception of DT, which performs on par with random
+## Known issues/limitations
+- All models perform only slightly better than random (1.2× to 1.5× lift), except for DT, which performs on par with random
 - RF is not yet completed (terminated after running for over 40 minutes on our machine; cell commented out)
-- DT ran ~9 minutes (~6 minutes in Colab)
+- DT took about 6 minutes on Google Colab (see table); a local run was noticeably slower
