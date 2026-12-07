@@ -19,44 +19,59 @@ Check README.md for full details
 |---|---|---|
 | Eclat preprocessing | the proposal lists it as a further EDA | decision and owner pending, to be agreed with the team |
 
-## Deferred to modelling
+## Originally deferred to modelling
+These items were deferred from preprocessing and have since been addressed in `Modelling.ipynb`:
 - Feature selection via ablation
-- Fraud-flagging threshold
-- Hyperparameter tuning: which models, search space, and time budget (e.g., RF default is too slow, > 40 min)
+- Fraud-flagging threshold selection
+- Model comparison and tuning, including a bounded `RandomForest_50_d8` configuration
 
 ## Baseline results (sanity check, not final)
 Check the Preprocessing.ipynb
 
 ## Known issues / limitations
-- All models perform only slightly better than random (1.2× to 1.5× lift), with the exception of DT, which performs on par with random
-<<<<<<< Updated upstream
-- RF is not yet completed (> 40 minutes)
-- DT ran about 11 minutes
-=======
-- RF is not yet completed (terminated after running for over 40 minutes on our machine; cell commented out)
-- DT ran ~9 minutes (~6 minutes in Colab)
+- **[CV] preprocessing baseline**: models perform only slightly better than random (1.2× to 1.5× lift), with the exception of DT, which performs on par with random.
+- Preprocessing baseline: the Random Forest cell remains incomplete after exceeding 40 minutes and was left commented out. This does not apply to `Modelling.ipynb`, where `RandomForest_50_d8` completed **[CV]**, **[NATURAL TEST]**, and **[BALANCED TEST]** evaluation.
+- Preprocessing baseline Decision Tree runtime was about 11 minutes locally and about 6 minutes in Colab (about 9 minutes in another recorded run).
+
+## [Modelling] - [08-12-2026]
+
+This entry records the modeling results, exports, and follow-up changes. The initial pipeline setup is documented in the earlier [03-12-2026 entry](#modelling---03-12-2026).
+
+### Added
+
+* **Environment and reproducibility tracking**: `LIB_VERSIONS` records Python, pandas, NumPy, scikit-learn, XGBoost, joblib, Matplotlib, and SHAP versions in `artifacts/fraud_model.joblib`.
+* **Model and results exports**:
+  * `artifacts/fraud_model.joblib`: `XGBoost_tuned` refit on all training rows, its **[VALIDATION]** threshold (`0.57584`), feature lists, and environment metadata.
+  * `artifacts/results_cv.csv`, `artifacts/results_validation_thresholds.csv`, `artifacts/results_test_natural.csv`, and `artifacts/results_test_balanced.csv`: model comparison, threshold selection, and test evaluation results.
+  * `artifacts/results_ablation_original_columns.csv`: original-column leave-one-out CV results.
+* **[VALIDATION] threshold guard**: `MIN_TP_VALID = 30` requires a candidate threshold to capture at least 30 validation fraud cases.
+* **Feature-count parity assertion**: all five candidate models are checked to use the same 77 transformed features.
+
+### Changed
+
+* Standardized evaluation labels and split descriptions for `[CV]`, `[VALIDATION]`, `[NATURAL TEST]`, and `[BALANCED TEST]`; documented the natural and balanced PR-AUC baselines and lift calculation. Metric values in the README tables and summaries are labeled with their source split.
+* Compared nine engineered-feature ablations across Logistic Regression and default XGBoost. Engineered features had minimal **[CV]** PR-AUC impact; dropping `city` and `country` slightly improved the scores.
+* Made the model comparison like-for-like by converting GaussianNB preprocessing to dense output. Added `max_depth=1` to the XGBoost grid; depth 2 had the highest nominal **[CV]** PR-AUC (`0.03481 ± 0.00093`, `1.49x` **[CV]** lift), with Logistic Regression, Random Forest, and GaussianNB within one **[CV]** standard deviation.
+* No model met the **[VALIDATION]** precision target of `0.50`; thresholds therefore use **[VALIDATION]** max-F1 while requiring at least 30 true positives. The selected XGBoost **[VALIDATION]** threshold is `0.57584`.
+* Refit all five models on the full training set and evaluated with fixed **[VALIDATION]** thresholds. On **[NATURAL TEST]**, `XGBoost_tuned` achieved PR-AUC `0.0353` (`1.51x` lift), precision `0.0393`, recall `0.3673`, and F1 `0.0710`.
+* SHAP uses a fixed-seed random sample of 2,000 natural-test rows rather than the first 2,000 rows.
+* Clarified the distinction between feature importance and ablation evidence: feature importance/SHAP ranks `international_transaction`, `risk_score`, and `merchant_risk_level` highly, but **[CV]** leave-one-column-out results do **not** show all three as dominant drivers. Dropping `merchant_risk_level` (A/B) or `international_transaction` (C) has negligible effect for both models. Dropping `risk_score` (D) reduces Logistic Regression by `1.44` reference **[CV]** standard deviations, while XGBoost changes by only `+0.04` **[CV]** standard deviations.
+* Fixed the original-column ablation consistency-check selector in `Modelling.ipynb` to match the reference scenario label.
+
+### Open Notes
+
+* The **[VALIDATION]** precision target of `0.50` was **not met**; thresholds use max-F1 subject to capturing at least 30 validation fraud cases. **[NATURAL TEST]** precision remains low.
+* The **[CV]** difference among the top models is small; selecting XGBoost as the final model is a project decision, not the result of a statistical test.
+* `artifacts/fraud_model.joblib` does not include preprocessing or `add_row_features`; inputs must already be processed as documented in the README.
 
 ## [Modelling] - [03-12-2026]
 
 ### Added
 
-* `Modelling.ipynb`: engineered feature ablation, comparison of 5 models (Logistic Regression, GaussianNB, Decision Tree, Random Forest, XGBoost) using 5-fold CV, XGBoost grid (including depth 1), per-model threshold from validation, evaluation on **natural test** and **balanced test** for all models using the same metrics (PR-AUC, lift, precision, recall, F1, confusion matrix), feature importance + SHAP, original column ablation (scenarios A/B/C/D).
-* `artifacts/fraud_model.joblib`: final pipeline, threshold, threshold rule, input column list, validation and natural test metrics, seed, library versions.
-* `artifacts/results_*.csv`: result tables for CV, validation thresholds, natural test, balanced test, ablation.
-* Library version logging in the first cell of the notebook.
+* `Modelling.ipynb`: the modeling pipeline, feature engineering and ablation workflow, five-model comparison using 5-fold CV, XGBoost hyperparameter search, validation threshold selection, natural and balanced test evaluation, feature importance, and SHAP analysis.
 
 ### Changed
 
-* GaussianNB now uses the same columns as the tree models (previously 71 columns without engineered features, while other models used 77).
-* All numbers are labeled: CV, validation, natural test, balanced test.
-* The claim "XGBoost is best" was replaced with "highest nominal CV score, but the difference is small"; comparison against std is calculated automatically in the notebook.
-* SHAP uses `.sample(2000, random_state=SEED)` from the natural test set (previously the first 2,000 rows).
-* `%pip` and empty cells were removed; the file was renamed to `Modelling.ipynb`.
-
-### Open Notes
-
-* Target precision of 0.50 was **not met**; thresholds use max-F1 (subject to capturing at least 30 fraud cases in validation). Precision on the natural test is low.
-* The CV difference among the top models is small; selecting XGBoost as the final model is a project decision, not the result of a statistical test.
-* `fraud_model.joblib` does not yet include preprocessing and `add_row_features`.
-* `Preprocessing.ipynb`, the preprocessing section in the README, and the preprocessing CHANGELOG were not modified.
->>>>>>> Stashed changes
+* GaussianNB now uses the same 77 transformed columns as the other models (previously it used 71 columns without engineered features).
+* Reframed XGBoost as the model with the highest nominal CV score, not a statistically established best model; the comparison to fold standard deviations is calculated in the notebook.
+* Removed `%pip` commands and empty cells; the notebook is named `Modelling.ipynb`.
