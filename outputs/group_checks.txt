@@ -1,0 +1,15 @@
+Min risk_score by international_transaction
+ 0  1 
+20 45 
+
+Min risk_score by merchant_risk_level
+  High    Low Medium 
+    40     20     20 
+
+Chi-square: merchant_category vs is_fraud
+
+	Pearson's Chi-squared test
+
+data:  table(df_cleaned$merchant_category, df_cleaned$is_fraud)
+X-squared = 14.119, df = 9, p-value = 0.1181
+
