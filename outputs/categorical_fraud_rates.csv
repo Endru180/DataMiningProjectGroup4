@@ -1,0 +1,32 @@
+"variable","category","transaction_count","fraud_count","fraud_percent"
+"merchant_category","Electronics",50165,1157,2.3063889165753
+"merchant_category","Entertainment",50195,1243,2.47634226516585
+"merchant_category","Fashion",49979,1119,2.23894035494908
+"merchant_category","Fuel",50005,1180,2.35976402359764
+"merchant_category","Gaming",50123,1131,2.25644913512759
+"merchant_category","Grocery",50021,1113,2.22506547250155
+"merchant_category","Healthcare",49847,1168,2.34317010050755
+"merchant_category","Luxury",49828,1222,2.45243638115116
+"merchant_category","Restaurants",49774,1182,2.37473379676136
+"merchant_category","Travel",50063,1165,2.32706789445299
+"transaction_type","ATM",166236,3920,2.35809331312111
+"transaction_type","Online",167328,3863,2.30863931918149
+"transaction_type","POS",166436,3897,2.34144055372636
+"payment_method","Credit Card",166830,3941,2.36228496073848
+"payment_method","Debit Card",166875,3867,2.31730337078652
+"payment_method","Digital Wallet",166295,3872,2.32839231486214
+"device_type","Desktop",166094,3916,2.35770106084506
+"device_type","Mobile",166691,3842,2.30486348993047
+"device_type","Tablet",167215,3922,2.34548335974643
+"operating_system","Android",99661,2366,2.37404802279728
+"operating_system","iOS",99662,2313,2.32084445425538
+"operating_system","Linux",99624,2307,2.31570705854011
+"operating_system","MacOS",100450,2367,2.35639621702339
+"operating_system","Windows",100603,2327,2.31305229466318
+"browser","Chrome",124538,2871,2.30532046443656
+"browser","Edge",125279,2991,2.38747116436115
+"browser","Firefox",124914,2920,2.33760827449285
+"browser","Safari",125269,2898,2.31342151689564
+"card_type","American Express",166873,3945,2.36407327728272
+"card_type","Mastercard",166349,3863,2.32222616306681
+"card_type","Visa",166778,3872,2.32164913837557

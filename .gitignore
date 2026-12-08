@@ -223,3 +223,14 @@ __marimo__/
 .streamlit/secrets.toml
 
 *.csv
+
+# R and RapidMiner
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.rmhdf5table
+
+# Result files that must be tracked despite *.csv
+!outputs/*.csv
+!artifacts/*.csv
