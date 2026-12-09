@@ -8,7 +8,7 @@ const RECIPES = [['tree', 'Tree models (Decision Tree, Random Forest, XGBoost)']
 
 export default function TryIt({ Card, Title }) {
   const [file, setFile] = useState(null), [recipe, setRecipe] = useState('tree'), [feats, setFeats] = useState([])
-  const [check, setCheck] = useState(null), [res, setRes] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState('')
+  const [check, setCheck] = useState(null), [res, setRes] = useState(null), [pred, setPred] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState('')
 
   const form = (f, fmt = 'json') => { const d = new FormData(); d.append('file', f); d.append('recipe', recipe); d.append('features', feats.join(',')); d.append('format', fmt); return d }
   const post = async (path, body) => {
@@ -18,7 +18,7 @@ export default function TryIt({ Card, Title }) {
     return r
   }
   const pick = async (f) => {
-    setFile(f); setRes(null); setErr(''); setCheck(null)
+    setFile(f); setRes(null); setPred(null); setErr(''); setCheck(null)
     if (!f) return
     setBusy('Checking the file')
     try { setCheck(await (await post('/validate', form(f))).json()) } catch (e) { setErr(e.message) }
@@ -30,6 +30,12 @@ export default function TryIt({ Card, Title }) {
     catch { setErr(DOWN); setBusy('') }
   }
   const run = async () => { setBusy('Preprocessing'); setErr(''); try { setRes(await (await post('/preprocess', form(file))).json()) } catch (e) { setErr(e.message) } setBusy('') }
+  const predict = async () => {
+    setBusy('Scoring'); setErr('')
+    try { const d = new FormData(); d.append('file', file); setPred(await (await post('/predict', d)).json()) }
+    catch (e) { setErr(e.message) }
+    setBusy('')
+  }
   const download = async () => {
     setBusy('Preparing the download')
     try { const b = await (await post('/preprocess', form(file, 'csv'))).blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'preprocessed.csv'; a.click(); URL.revokeObjectURL(a.href) }
@@ -40,8 +46,8 @@ export default function TryIt({ Card, Title }) {
 
   return (
     <section id="try" className="wrap">
-      <Title text="Try the preprocessing yourself" />
-      <p className="lead">Upload a CSV with the 24 input columns of the dataset, or use the sample. The backend runs your team's cleaning, row features and recipes.</p>
+      <Title text="Try the pipeline yourself" />
+      <p className="lead">Upload a CSV with the 24 input columns of the dataset, or use the sample. Preprocess shows the cleaning, row features and the recipe you pick; Predict always scores the rows with the final saved XGBoost pipeline.</p>
       <div className="grid" style={{ marginTop: 28 }}>
         <Card><h3>1. Data</h3>
           <div className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}>
@@ -56,6 +62,7 @@ export default function TryIt({ Card, Title }) {
         {check.fraud_share != null && <div><b>{(check.fraud_share * 100).toFixed(2)}%</b>fraud share</div>}</div>}
       <div className="actions">
         <button className="btn primary" disabled={!file || !check?.ok || !!busy} onClick={run}>Preprocess</button>
+        <button className="btn primary" disabled={!file || !check?.ok || !!busy} onClick={predict}>Predict</button>
         <button className="btn" disabled={!res || !!busy} onClick={download}>Download CSV</button>
         {busy && <span className="cap" role="status">{busy}...</span>}</div>
       {err && <p className="err" role="alert">{err}</p>}
@@ -63,6 +70,12 @@ export default function TryIt({ Card, Title }) {
         <p className="cap" style={{ marginTop: 12 }}>Result: {res.shape[0].toLocaleString('en-US')} rows, {res.shape[1]} columns. The recipe was fitted on the uploaded rows. First 8 rows:</p>
         <div className="tbl" data-lenis-prevent><table><thead><tr>{res.columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>{res.preview.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j}>{v}</td>)}</tr>)}</tbody></table></div></div>}
+      {pred && <div aria-live="polite" style={{ marginTop: 18 }}>
+        <p className="cap">Scored {pred.rows.toLocaleString('en-US')} rows with the saved XGBoost model. Flagged {pred.flagged.toLocaleString('en-US')} ({(100 * pred.flagged / pred.rows).toFixed(1)}%) at threshold {pred.threshold}.
+          {pred.actual_fraud != null && ` The file has ${pred.actual_fraud} actual frauds; ${pred.fraud_caught} were flagged, along with ${pred.flagged - pred.fraud_caught} legitimate transactions (false alarms).`}</p>
+        <div className="tbl" data-lenis-prevent><table><thead><tr><th>Row</th><th>Model score</th><th>Flagged</th></tr></thead>
+          <tbody>{pred.preview.map((r) => <tr key={r.row}><td>{r.row}</td><td>{r.probability}</td><td>{r.flag ? 'yes' : 'no'}</td></tr>)}</tbody></table></div>
+        <p className="cap" style={{ marginTop: 10 }}>The score is a ranking value, not the chance of fraud: the model is trained with class weights. At this threshold precision is about 4%, so most flagged transactions are false alarms. Showing the first 20 rows.</p></div>}
     </section>
   )
 }

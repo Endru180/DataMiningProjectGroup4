@@ -5,6 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 import team_preprocessing as tp
 from pathlib import Path
+import joblib
+
+MODEL_PATH = Path(__file__).resolve().parents[2] / "artifacts" / "fraud_model.joblib"
+bundle = joblib.load(MODEL_PATH)
+MODEL, THRESHOLD, INPUT_COLS = (
+    bundle["pipeline"],
+    bundle["threshold"],
+    bundle["input_columns"],
+)
 
 MAX_BYTES, MAX_ROWS = 5_000_000, 50_000
 SAMPLE = Path(__file__).parent / "sample_3000.csv"
@@ -69,5 +78,29 @@ async def preprocess(file: UploadFile = File(...), recipe: str = Form("tree"), f
 
 
 @app.post("/predict")
-async def predict():
-    return {"status": "pending", "message": "No trained model yet. The modelling teammate plugs it in here."}
+async def predict(file: UploadFile = File(...)):
+    df = await read_csv(file)
+    missing = sorted(tp.EXPECTED - set(df.columns))
+    if missing:
+        raise HTTPException(422, f"Missing columns: {missing}")
+    try:
+        df = tp.clean(df)
+        X = tp.add_row_features(df.drop(columns=[tp.TARGET], errors="ignore"))
+        cols = [c for c in INPUT_COLS if c in X.columns]  # transaction_status is optional
+        prob = MODEL.predict_proba(X[cols])[:, 1]
+    except (ValueError, KeyError) as e:
+        raise HTTPException(422, str(e))
+    flag = prob >= THRESHOLD
+    out = {
+        "rows": len(prob),
+        "flagged": int(flag.sum()),
+        "threshold": round(float(THRESHOLD), 4),
+        "preview": [
+            {"row": i + 1, "probability": round(float(p), 4), "flag": bool(f)}
+            for i, (p, f) in enumerate(zip(prob[:20], flag[:20]))
+        ],
+    }
+    if tp.TARGET in df:  # only when the upload has labels
+        y = df[tp.TARGET].to_numpy()
+        out["actual_fraud"], out["fraud_caught"] = int(y.sum()), int((flag & (y == 1)).sum())
+    return out

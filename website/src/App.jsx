@@ -162,7 +162,7 @@ const flat = [
 ];
 const steps = [
   "Load the 25-column file and check types, duplicates and missing values (none found).",
-  "Clean and recode: Declined = 0, Approved = 1; risk level Low, Medium, High = 1, 2, 3.",
+  "Clean and recode: risk level Low, Medium, High = 1, 2, 3. transaction_status is not used, because it is only known after the authorization decision.",
   "Build row-wise features that cannot leak across the split.",
   "Split 80/20, stratified on is_fraud, with seed 42.",
   "Fit encoders on the training part only, then apply them to the test part.",
@@ -181,8 +181,8 @@ const decisions = [
     0,
   ],
   [
-    "Drop hour and weekday features",
-    "Fraud rate is flat across hours (2.13 to 2.66%) and weekdays.",
+    "Add hour and weekday features",
+    "Fraud rate is flat across hours (2.13 to 2.66%) and weekdays, so they were tested in an ablation. They are kept in the final model, but no engineered feature improved CV PR-AUC.",
     0,
   ],
   [
@@ -193,13 +193,13 @@ const decisions = [
   ["One-hot encode nominal columns", "No natural order between categories.", 0],
   [
     "Class weights for imbalance",
-    "Keeps the data unchanged; XGBoost uses scale_pos_weight.",
+    "Keeps the data unchanged. Logistic Regression, Decision Tree and Random Forest use balanced class weights, XGBoost uses scale_pos_weight, and Naive Bayes has none.",
     0,
   ],
   [
-    "Log transform and scaling for linear models",
-    "Team still has to decide.",
-    1,
+    "Log transform and scaling for Logistic Regression and Naive Bayes",
+    "Skewed columns (amount, distance, previous gap, risk score) get log1p and scaling for Logistic Regression and Naive Bayes. Tree models use the raw values.",
+    0,
   ],
 ];
 const fmt = (v, d = 3) => (v == null ? "pending" : v.toFixed(d));
@@ -446,8 +446,7 @@ export default function App() {
         <section id="models" className="wrap">
           <Title text="Five models, one fair comparison" />
           <p className="lead">
-            Same split, same 5-fold stratified cross-validation, same imbalance
-            handling per model. Accuracy is not used: guessing "not fraud" every
+            Same split, same 5-fold stratified cross-validation, class weights where the model supports them. Accuracy is not used: guessing "not fraud" every
             time already scores 97.66%.
           </p>
           <div className="grid" style={{ marginTop: 28 }}>
@@ -458,7 +457,7 @@ export default function App() {
                 <div className="pending">
                   {METRICS.map(([k, l]) => (
                     <span key={k}>
-                      {l}: {fmt(m[k])}
+                      {l}: {fmt(m[k], k === "auprc" ? 4 : 3)}
                     </span>
                   ))}
                 </div>
@@ -473,7 +472,7 @@ export default function App() {
                 {METRICS.map(([, l]) => (
                   <th key={l}>{l}</th>
                 ))}
-                <th>Baseline AUPRC</th>
+                <th>CV AUPRC</th>
               </tr>
             </thead>
             <tbody>
@@ -481,7 +480,7 @@ export default function App() {
                 <tr key={m.name}>
                   <td>{m.name}</td>
                   {METRICS.map(([k]) => (
-                    <td key={k}>{fmt(m[k])}</td>
+                    <td key={k}>{fmt(m[k], k === "auprc" ? 4 : 3)}</td>
                   ))}
                   <td>{fmt(m.baselineAuprc, 4)}</td>
                 </tr>
@@ -489,8 +488,10 @@ export default function App() {
             </tbody>
           </table>
           <p className="cap" style={{ marginTop: 10 }}>
-            Baseline AUPRC uses default settings and is a sanity check, not a
-            final result. Random guessing scores {FRAUD_SHARE}.
+            Recall, precision, F1 and AUPRC are measured on the natural test set. CV AUPRC is the
+            5-fold cross-validation mean on training data. Random guessing scores {FRAUD_SHARE}.
+            XGBoost is the model used in Try it: it has the highest mean CV AUPRC, but Logistic Regression, Random Forest and Naive Bayes are within one standard deviation, 
+            so the choice is a project decision, not the result of a statistical test.
           </p>
           <div className="sub">Feature importance</div>
           <div className="grid">
@@ -509,12 +510,15 @@ export default function App() {
                       </div>
                     ))
                   ) : (
-                    <p>Feature importance and SHAP: pending</p>
+                    <p>Not computed for this model.</p>
                   )}
                 </Card>
               );
             })}
           </div>
+          <p className="cap" style={{ marginTop: 10 }}>
+            Gain importance of the final XGBoost model. SHAP (2,000 test rows) ranks risk_score first by a wide margin, then daily_transaction_count, account_tenure_years and customer_age, with international_transaction 9th, so the two rankings disagree. Importance shows what the model uses, not what causes fraud.
+          </p>
         </section>
 
         <section id="limits" className="wrap">
@@ -527,7 +531,7 @@ export default function App() {
               ],
               [
                 "Weak signal",
-                "A first logistic regression reaches AUPRC 0.035, about 1.5 times the 0.0234 baseline.",
+                "On the held-out test set all five models reach an AUPRC of 0.033 to 0.035, about 1.4 to 1.5 times the 0.0234 baseline. At the chosen threshold precision is about 4%, so most flags are false alarms.",
               ],
               [
                 "Risk score origin",
