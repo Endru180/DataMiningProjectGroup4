@@ -55,23 +55,23 @@ This entry records the modeling results, exports, and follow-up changes. The ini
   * `artifacts/fraud_model.joblib`: `XGBoost_tuned` refit on all training rows, its **[VALIDATION]** threshold (`0.57584`), feature lists, and environment metadata.
   * `artifacts/results_cv.csv`, `artifacts/results_validation_thresholds.csv`, `artifacts/results_test_natural.csv`, and `artifacts/results_test_balanced.csv`: model comparison, threshold selection, and test evaluation results.
   * `artifacts/results_ablation_original_columns.csv`: original-column leave-one-out CV results.
-* **[VALIDATION] threshold guard**: `MIN_TP_VALID = 30` requires a candidate threshold to capture at least 30 validation fraud cases.
+* **[VALIDATION] threshold guard**: `MIN_TP_VALID = 30` applies to the precision-target search: a candidate threshold must capture at least 30 validation fraud cases, otherwise the max-F1 fallback is used.
 * **Feature-count parity assertion**: all five candidate models are checked to use the same 77 transformed features.
 
 ### Changed
 
 * Standardized evaluation labels and split descriptions for `[CV]`, `[VALIDATION]`, `[NATURAL TEST]`, and `[BALANCED TEST]`; documented the natural and balanced PR-AUC baselines and lift calculation. Metric values in the README tables and summaries are labeled with their source split.
-* Compared nine engineered-feature ablations across Logistic Regression and default XGBoost. Engineered features had minimal **[CV]** PR-AUC impact; dropping `city` and `country` slightly improved the scores.
+* Compared nine engineered-feature ablations across Logistic Regression and default XGBoost. No engineered feature improved **[CV]** PR-AUC (Logistic Regression changed by at most 0.18 std, XGBoost decreased slightly); dropping `city` and `country` slightly improved the scores, but the final model still keeps them.
 * Made the model comparison like-for-like by converting GaussianNB preprocessing to dense output. Added `max_depth=1` to the XGBoost grid; depth 2 had the highest nominal **[CV]** PR-AUC (`0.03481 ± 0.00093`, `1.49x` **[CV]** lift), with Logistic Regression, Random Forest, and GaussianNB within one **[CV]** standard deviation.
-* No model met the **[VALIDATION]** precision target of `0.50`; thresholds therefore use **[VALIDATION]** max-F1 while requiring at least 30 true positives. The selected XGBoost **[VALIDATION]** threshold is `0.57584`.
+* No model met the **[VALIDATION]** precision target of `0.50`; each model therefore falls back to the **[VALIDATION]** max-F1 threshold (the 30-true-positive minimum applies only to the precision-target search). The selected XGBoost **[VALIDATION]** threshold is `0.57584`.
 * Refit all five models on the full training set and evaluated with fixed **[VALIDATION]** thresholds. On **[NATURAL TEST]**, `XGBoost_tuned` achieved PR-AUC `0.0353` (`1.51x` lift), precision `0.0393`, recall `0.3673`, and F1 `0.0710`.
 * SHAP uses a fixed-seed random sample of 2,000 natural-test rows rather than the first 2,000 rows.
-* Clarified the distinction between feature importance and ablation evidence: feature importance/SHAP ranks `international_transaction`, `risk_score`, and `merchant_risk_level` highly, but **[CV]** leave-one-column-out results do **not** show all three as dominant drivers. Dropping `merchant_risk_level` (A/B) or `international_transaction` (C) has negligible effect for both models. Dropping `risk_score` (D) reduces Logistic Regression by `1.44` reference **[CV]** standard deviations, while XGBoost changes by only `+0.04` **[CV]** standard deviations.
+* Clarified the distinction between feature importance and ablation evidence: XGBoost gain importance ranks `international_transaction`, `risk_score`, and `merchant_risk_level` highest, while SHAP ranks `risk_score` first, then `daily_transaction_count`, `account_tenure_years`, and `customer_age` (`international_transaction` 9th, `merchant_risk_level` 11th). **[CV]** leave-one-column-out results do **not** show all three as dominant drivers either. Dropping `merchant_risk_level` (A/B) or `international_transaction` (C) has negligible effect for both models. Dropping `risk_score` (D) reduces Logistic Regression by `1.44` reference **[CV]** standard deviations, while XGBoost changes by only `+0.04` **[CV]** standard deviations.
 * Fixed the original-column ablation consistency-check selector in `Modelling.ipynb` to match the reference scenario label.
 
 ### Open Notes
 
-* The **[VALIDATION]** precision target of `0.50` was **not met**; thresholds use max-F1 subject to capturing at least 30 validation fraud cases. **[NATURAL TEST]** precision remains low.
+* The **[VALIDATION]** precision target of `0.50` was **not met**; thresholds use plain max-F1 (the 30-true-positive minimum applies only to the precision-target search). **[NATURAL TEST]** precision remains low.
 * The **[CV]** difference among the top models is small; selecting XGBoost as the final model is a project decision, not the result of a statistical test.
 * `artifacts/fraud_model.joblib` does not include preprocessing or `add_row_features`; inputs must already be processed as documented in the README.
 
