@@ -288,7 +288,7 @@ th:not(:first-child) {
 .pending span {
     font-size: 13px;
     color: var(--slate);
-    border: 1px dashed var(--slate);
+    border: 1px solid var(--slate);
     padding: 2px 8px;
     border-radius: 3px
 }
@@ -336,7 +336,7 @@ footer p {
 
 .imp {
     display: grid;
-    grid-template-columns: 130px 1fr;
+    grid-template-columns: 190px 1fr;
     gap: 10px;
     align-items: center;
     font-size: 14px;
@@ -348,6 +348,10 @@ footer p {
     height: 10px;
     background: var(--ink);
     border-radius: 2px
+}
+
+.imp span {
+    overflow-wrap: anywhere
 }
 
 .btn {
