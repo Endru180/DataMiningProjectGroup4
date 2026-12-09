@@ -1,0 +1,9 @@
+"variable","outlier_count","fraud_count","fraud_percent_among_outliers"
+"transaction_amount",38769,928,2.39366504165699
+"distance_from_home",24192,589,2.43468915343915
+"daily_transaction_count",0,0,0
+"risk_score",11005,541,4.91594729668333
+"monthly_spend",0,0,0
+"previous_transaction_gap",24010,561,2.33652644731362
+"customer_age",0,0,0
+"account_tenure_years",0,0,0
