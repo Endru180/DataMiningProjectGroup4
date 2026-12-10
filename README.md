@@ -63,7 +63,7 @@ scratch/ = scratch script, not part of the pipeline.
 | 3 | strict mapping function: unlike the usual `.map`, it raises an error on an unknown value instead of silently producing `NaN` |
 | 4 | cleaning and standardization |
 | 5 | stratified 80:20 split (`random_state=42`): 400,000 train rows and 100,000 test rows, with fraud at 2.336% in both (about 2,336 fraud cases in the test set) |
-| 6 | `add_row_features`, the feature engineering function. It is only defined here; it is applied in `Modelling.ipynb` for the ablation |
+| 6 | `add_row_features`, the feature engineering function (6 engineered features). It is only defined here; `Modelling.ipynb` applies it to build the features used by all five models, and the ablation tests the effect of dropping them |
 | 7-8 | preprocessing recipes per model family, and a test that the recipes work |
 | 9 | stratified 5-fold cross-validation (shuffled, seed 42) on the training data only |
 | 10 | the models and their class weights |
