@@ -1,6 +1,6 @@
 # Fraud Detection on Credit Card Transactions (Group 4, Data Mining)
 
-We compare five machine-learning models (Logistic Regression, Naive Bayes, Decision Tree, Random Forest, XGBoost) for credit card fraud detection under severe class imbalance (fraud is about 2.34% of transactions). The data is the synthetic Kaggle dataset [Credit Card Fraud Detection (500K Transactions)](https://www.kaggle.com/datasets/kuldeepjangra/credit-card-fraud-detection-500k-transactions) by kuldeepjangra.
+We compare five machine-learning models (Logistic Regression, Naive Bayes, Decision Tree, Random Forest, XGBoost) for credit card fraud detection under severe class imbalance (fraud is about 2.34% of transactions). The data is the synthetic Kaggle dataset [Credit Card Fraud Detection (500K Transactions)](https://www.kaggle.com/datasets/kuldeepjangra/credit-card-fraud-detection-500k-transactions) by kuldeepjangra (Apache 2.0).
 
 **Main finding:** every model scores only about 1.4x-1.5x the random PR-AUC baseline. The signal is weak and concentrated in `risk_score`, and no model reaches the 0.50 precision target (details in [Modelling](#modelling)).
 
